@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+import serial
+import time
+import csv
+ 
+# Set up the serial connection
+ser = serial.Serial('/dev/ttyACM1', 9600, timeout=1.0)
+time.sleep(3)  # Allow some time for the connection to establish
+ser.reset_input_buffer()
+print('SERIAL OK')
+ 
+# Open CSV file for writing
+with open('sensor_readings.csv', mode='w', newline='') as file:
+    writer = csv.writer(file)
+    # Write header
+    writer.writerow(['CO2Value', 'COValue', 'PPM_CO', 'mg_m3_CO'])
+ 
+    try:
+        while True:
+            time.sleep(0.01)
+            if ser.in_waiting > 0:
+                line = ser.readline().decode('utf-8').strip()
+                print(line)  # Print the raw data line
+                # Split the CSV string into individual values
+                data = line.split(',')
+                # Write the data to the CSV file
+                writer.writerow(data)
+    except KeyboardInterrupt:
+        print('Close Serial Communication')
+        ser.close()
