@@ -1,0 +1,37 @@
+#include "MQ7.h"
+ 
+#define VOLTAGE 5
+ 
+int CO2Pin = 0; // MQ-135 Sensor Readings 
+int COPin = 1;  // MQ-7 Sensor Readings 
+// init MQ7 device
+MQ7 mq7(COPin, VOLTAGE);
+ 
+void setup() {  
+  pinMode(CO2Pin, INPUT);
+  pinMode(COPin, INPUT);
+ 
+  Serial.begin(9600);  // sets the serial port to 9600
+  Serial.println("Calibrating MQ7");
+  mq7.calibrate();     // calculates R0
+  Serial.println("Calibration done!");
+  delay(1000);
+}
+ 
+void loop() {
+  float CO2Value = analogRead(CO2Pin);  // read analog input pin 0
+  float COValue = analogRead(COPin);
+  float ppmCO = mq7.readPpm();
+  float mgm3CO = ppmCO * 1.145; // Convert PPM to mg/m³
+ 
+  // Send data in CSV format
+  Serial.print(CO2Value);
+  Serial.print(",");
+  Serial.print(COValue);
+  Serial.print(",");
+  Serial.print(ppmCO);
+  Serial.print(",");
+  Serial.println(mgm3CO);
+ 
+  delay(3000);  // wait 3 seconds for next reading
+}
